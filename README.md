@@ -50,7 +50,7 @@ lib/
     providers/          Riverpod providers, SettingsController, PriceBoardController, historyProvider
     router/             GoRouter with StatefulShellRoute (4 tabs)
     screens/            Dashboard, Comparison, History, Settings, Shell
-    widgets/            PriceCard, ProviderStatusCard, PriceHistoryChart, pills, state views
+    widgets/            FuelPriceListCard, ProviderStatusCard, pills, state views
 ```
 
 Patterns used:

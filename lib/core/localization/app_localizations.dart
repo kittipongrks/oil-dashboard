@@ -29,8 +29,7 @@ class AppLocalizations {
   String get appName => 'Fuel Tracker Thailand';
   String get appTagline => _t('ราคาน้ำมันขายปลีกในประเทศไทย', 'Thailand retail fuel prices');
   String get navDashboard => _t('ภาพรวม', 'Dashboard');
-  String get navCompare => _t('เปรียบเทียบ', 'Compare');
-  String get navHistory => _t('ประวัติราคา', 'History');
+  String get navCalculator => _t('คำนวณ', 'Calculate');
   String get navSettings => _t('ตั้งค่า', 'Settings');
 
   // Common
@@ -44,6 +43,8 @@ class AppLocalizations {
   String get source => _t('แหล่งที่มา', 'Source');
   String get effectiveDate => _t('มีผล', 'Effective');
   String get pricePerLitre => _t('บาท / ลิตร', 'THB / litre');
+  String get litresUnit => _t('ลิตร', 'L');
+  String get perLitreShort => _t('฿/ลิตร', 'THB/L');
   String get noChange => _t('ไม่เปลี่ยนแปลง', 'No change');
   String get notOffered => _t('ไม่มีจำหน่ายโดยแบรนด์นี้', 'Not offered by this brand');
   String get dataSources => _t('แหล่งข้อมูล', 'Data sources');
@@ -116,64 +117,50 @@ class AppLocalizations {
   String get refreshPrices => _t('รีเฟรชราคา', 'Refresh prices');
   String get fuelsTracked => _t('ชนิดน้ำมัน', 'Fuel types');
   String get providersOnline => _t('แบรนด์ที่มีราคา', 'Brands with prices');
-  String brandsCount(int count) => _t('$count แบรนด์', '$count brands');
+  String brandsCount(int count) =>
+      _t('$count แบรนด์', count == 1 ? '1 brand' : '$count brands');
   String get refreshFailed => _t(
     'รีเฟรชไม่สำเร็จ แสดงข้อมูลล่าสุดที่มี',
     'Refresh failed. Showing the latest available data.',
   );
 
-  // Comparison
-  String get compareTitle => _t('เปรียบเทียบแบรนด์', 'Brand Comparison');
-  String get compareSubtitle => _t(
-    'เรียงจากราคาถูกที่สุดไปแพงที่สุด',
-    'Sorted from cheapest to most expensive',
-  );
-  String get selectFuel => _t('เลือกชนิดน้ำมัน', 'Select fuel type');
-  String get cheapest => _t('ถูกที่สุด', 'Cheapest');
-  String get vsCheapest => _t('ต่างจากถูกสุด', 'vs cheapest');
-  String get noDataForFuel => _t(
-    'ไม่มีแบรนด์ที่มีข้อมูลสำหรับชนิดน้ำมันนี้',
-    'No brand has data for this fuel type.',
-  );
-  String get unavailableProviders => _t(
-    'แบรนด์ที่ไม่มีข้อมูล',
-    'Unavailable brands',
-  );
-  String get referencePrice => _t(
-    'ราคาอ้างอิงภาครัฐ (กทม.)',
-    'Government reference (Bangkok)',
-  );
-  String get favorite => _t('แบรนด์โปรด', 'Favorite');
-  String get noBoardDataTitle => _t('ยังไม่มีข้อมูลราคา', 'No price data yet');
-  String get noBoardDataBody => _t(
-    'ดึงข้อมูลราคาเพื่อเริ่มเปรียบเทียบแบรนด์',
-    'Load prices to start comparing brands.',
+  // Price comparison
+  String get cheapest => _t('ถูกสุด', 'Cheapest');
+  String get allProviders => _t('ทุกแบรนด์', 'All providers');
+  String viewAllProviders(int count) => _t(
+    'ดูทุกแบรนด์ ($count)',
+    'View all providers ($count)',
   );
 
-  // History
-  String get historyTitle => _t('ประวัติราคา', 'Price History');
-  String get historySubtitle => _t(
-    'ข้อมูลจริงจาก Kapook Gas Price',
-    'Real data from Kapook Gas Price',
+  // Fuel calculator
+  String get calculatorTitle => _t('คำนวณค่าน้ำมัน', 'Fuel Cost');
+  String get calculatorSubtitle => _t(
+    'คำนวณจากราคาน้ำมันปัจจุบัน',
+    'Based on current fuel prices',
   );
-  String get brandLabel => _t('แบรนด์', 'Brand');
-  String get fuelTypeLabel => _t('ชนิดน้ำมัน', 'Fuel type');
-  String get daily => _t('รายวัน', 'Daily');
-  String get monthly => _t('รายเดือน', 'Monthly');
-  String get noHistoryTitle => _t('ไม่มีข้อมูลประวัติ', 'No history available');
-  String get noHistoryBody => _t(
-    'Kapook แสดงเฉพาะราคาล่าสุด จึงไม่มีข้อมูลย้อนหลังให้แสดง',
-    'Kapook shows the latest prices only, so there is no past data to show.',
+  String get calculatorFuelType => _t('ชนิดน้ำมัน', 'Fuel type');
+  String get calculatorBrand => _t('แบรนด์', 'Brand');
+  String get calculatorDistance => _t('ระยะทาง', 'Distance');
+  String get calculatorDistanceUnit => _t('กม.', 'km');
+  String get calculatorRate => _t('อัตราสิ้นเปลือง', 'Fuel economy');
+  String get calculatorRateUnit => _t('กม./ลิตร', 'km/L');
+  String get calculatorLitres => _t('ปริมาณน้ำมันที่ใช้', 'Fuel needed');
+  String get calculatorTotal => _t('ค่าน้ำมันรวม', 'Total fuel cost');
+  String get calculatorHint => _t(
+    'กรอกระยะทางเพื่อดูผลลัพธ์',
+    'Enter a distance to see the result',
   );
-  String get historyError => _t('โหลดประวัติไม่สำเร็จ', 'Cannot load history');
-  String get avgPrice => _t('เฉลี่ย', 'Average');
-  String get minPrice => _t('ต่ำสุด', 'Lowest');
-  String get maxPrice => _t('สูงสุด', 'Highest');
-  String get dataPoints => _t('จุดข้อมูล', 'Data points');
-  String get snapshotLabel => _t('ข้อมูลล่าสุด', 'Snapshot');
-  String get noteKapook => _t(
-    'Kapook แสดงเฉพาะราคาล่าสุดพร้อมวันที่อัปเดต ไม่มีข้อมูลย้อนหลัง กราฟประวัติจึงว่าง',
-    'Kapook shows the latest prices and update date only. It has no past data, so the history chart is empty.',
+  String calculatorPriceSource(String brand, String price) => _t(
+    'อิงราคา $brand $price/ลิตร',
+    'Based on $brand at $price/L',
+  );
+  String get calculatorNoData => _t(
+    'ยังไม่มีข้อมูลราคาสำหรับคำนวณ',
+    'No price data is available for the calculation.',
+  );
+  String get calculatorInvalidRate => _t(
+    'อัตราสิ้นเปลืองต้องมากกว่า 0',
+    'Fuel economy must be more than 0.',
   );
 
   // Settings

@@ -15,13 +15,14 @@ import '../../domain/entities/price_board.dart';
 import '../providers/app_providers.dart';
 import '../widgets/app_card.dart';
 import '../widgets/choice_pill.dart';
-import '../widgets/fuel_comparison_card.dart';
+import '../widgets/fuel_price_list_card.dart';
 import '../widgets/provider_status_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/state_views.dart';
 import '../widgets/status_pill.dart';
 
-/// Dashboard: summary, fuel filter and one comparison chart per fuel type.
+/// Dashboard: compact market overview, fuel filters and one provider price
+/// list per fuel type.
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
@@ -95,14 +96,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 48,
         title: Text(l10n.dashboardTitle),
+        leadingWidth: 48,
+        titleSpacing: 8,
         actions: [
           IconButton(
             onPressed: _onRefresh,
             tooltip: l10n.refreshPrices,
-            icon: const Icon(Icons.refresh_rounded, size: 22),
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.refresh_rounded, size: 21),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 6),
         ],
       ),
       body: SafeArea(
@@ -150,9 +155,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         : null;
 
     final byFuel = <FuelType, List<FuelPrice>>{};
+    final allByFuel = <FuelType, List<FuelPrice>>{};
     for (final price in visiblePrices) {
       if (selectedFuel != null && price.fuelType != selectedFuel) continue;
       byFuel.putIfAbsent(price.fuelType, () => []).add(price);
+    }
+    for (final price in board.allPrices) {
+      if (selectedFuel != null && price.fuelType != selectedFuel) continue;
+      allByFuel.putIfAbsent(price.fuelType, () => []).add(price);
     }
     final fuelTypes = byFuel.keys.toList()
       ..sort((a, b) => a.order.compareTo(b.order));
@@ -162,11 +172,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         constraints: const BoxConstraints(maxWidth: 760),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 108),
           children: [
             _summaryCard(board, availableTypes, l10n),
             if (board.fromCache) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               InfoBanner(
                 message: l10n.staleBanner,
                 icon: Icons.cloud_off_rounded,
@@ -174,38 +184,39 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             ],
             if (favorites.length < Brand.values.length) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               InfoBanner(
                 message: l10n.favoritesOnlyHint,
                 icon: Icons.star_rounded,
                 color: AppColors.warning,
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             if (availableTypes.length > 1) ...[
               SizedBox(
-                height: 38,
-                child: ListView(
+                height: 34,
+                child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  children: [
-                    ChoicePill(
-                      label: l10n.allFuels,
-                      selected: selectedFuel == null,
-                      onTap: () => setState(() => _selectedFuel = null),
-                    ),
-                    const SizedBox(width: 8),
-                    for (final type in availableTypes) ...[
-                      ChoicePill(
-                        label: type.label(l10n.isThai),
-                        selected: selectedFuel == type,
-                        onTap: () => setState(() => _selectedFuel = type),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                  ],
+                  itemCount: availableTypes.length + 1,
+                  separatorBuilder: (context, index) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return ChoicePill(
+                        label: l10n.allFuels,
+                        selected: selectedFuel == null,
+                        onTap: () => setState(() => _selectedFuel = null),
+                      );
+                    }
+                    final type = availableTypes[index - 1];
+                    return ChoicePill(
+                      label: type.label(l10n.isThai),
+                      selected: selectedFuel == type,
+                      onTap: () => setState(() => _selectedFuel = type),
+                    );
+                  },
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
             ],
             if (fuelTypes.isEmpty)
               SizedBox(
@@ -217,21 +228,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
               )
             else
-              for (final type in fuelTypes)
+              for (var i = 0; i < fuelTypes.length; i++)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: FuelComparisonCard(
-                    key: ValueKey('fuel-${type.id}'),
-                    fuelType: type,
-                    prices: byFuel[type]!,
+                  padding: EdgeInsets.only(
+                    bottom: i == fuelTypes.length - 1 ? 8 : 10,
+                  ),
+                  child: FuelPriceListCard(
+                    key: ValueKey('fuel-${fuelTypes[i].id}'),
+                    fuelType: fuelTypes[i],
+                    prices: byFuel[fuelTypes[i]]!,
+                    allPrices: allByFuel[fuelTypes[i]] ?? const [],
                     thai: l10n.isThai,
                   ),
                 ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             SectionHeader(title: l10n.providerStatus),
             for (final result in board.providers)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 8),
                 child: ProviderStatusCard(result: result, thai: l10n.isThai),
               ),
             const SizedBox(height: 8),
@@ -253,7 +267,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   ) {
     final textTheme = Theme.of(context).textTheme;
     return AppCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -261,19 +275,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             children: [
               const Icon(
                 Icons.schedule_rounded,
-                size: 16,
+                size: 14,
                 color: AppColors.textSecondary,
               ),
-              const SizedBox(width: 6),
-              Text(
-                l10n.lastUpdated,
-                style: textTheme.bodySmall?.copyWith(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  l10n.lastUpdated,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               StatusPill(
                 status: board.fromCache
                     ? ProviderStatusView.cached
@@ -281,71 +299,88 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             Formatters.dateTime(
               board.lastUpdated ?? board.fetchedAt,
               l10n.isThai,
             ),
-            style: textTheme.headlineSmall?.copyWith(
-              fontSize: 22,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.titleMedium?.copyWith(
+              fontSize: 17,
               fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+              letterSpacing: -0.1,
               color: AppColors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceAlt.withValues(alpha: 0.65),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _stat(l10n.fuelsTracked, '${availableTypes.length}'),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _statChip(
+                  icon: Icons.local_gas_station_rounded,
+                  value: '${availableTypes.length}',
+                  label: l10n.fuelsTracked,
                 ),
-                Container(width: 1, height: 32, color: AppColors.surfaceHigh),
-                Expanded(
-                  child: _stat(
-                    l10n.providersOnline,
-                    '${board.availableProviders.length}/${board.providers.length}',
-                  ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _statChip(
+                  icon: Icons.storefront_rounded,
+                  value:
+                      '${board.availableProviders.length}/${board.providers.length}',
+                  label: l10n.providersOnline,
                 ),
-                Container(width: 1, height: 32, color: AppColors.surfaceHigh),
-                Expanded(child: _stat(l10n.pricePerLitre, '฿ / L')),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _stat(String label, String value) {
+  Widget _statChip({
+    required IconData icon,
+    required String value,
+    required String label,
+  }) {
     final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Column(
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceAlt.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
         children: [
-          Text(
-            value,
-            style: textTheme.titleMedium?.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: textTheme.bodySmall?.copyWith(
-              fontSize: 11,
-              color: AppColors.textSecondary,
+          Icon(icon, size: 15, color: AppColors.primary),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  maxLines: 1,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: 10.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

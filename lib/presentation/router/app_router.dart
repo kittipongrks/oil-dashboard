@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../screens/comparison_screen.dart';
 import '../screens/dashboard_screen.dart';
-import '../screens/history_screen.dart';
+import '../screens/fuel_calculator_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/shell_screen.dart';
 
@@ -27,16 +26,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/compare',
-                builder: (context, state) => const ComparisonScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/history',
-                builder: (context, state) => const HistoryScreen(),
+                path: '/calculator',
+                builder: (context, state) => const FuelCalculatorScreen(),
               ),
             ],
           ),
